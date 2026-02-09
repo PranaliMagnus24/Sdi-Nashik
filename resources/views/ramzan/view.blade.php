@@ -105,7 +105,21 @@
             color: blue;
             text-decoration: none;
         }
-        
+
+            .btn-download {
+    display: inline-block;
+    padding: 10px 15px;
+    background-color: #28a745;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.btn-download:hover {
+    background-color: #218838;
+}
+
     </style>
 </head>
 <body>
@@ -122,11 +136,11 @@
         <tr><td colspan="2" class="curveHead">{{ $general->title ?? '' }}</td></tr>
         <tr><td colspan="2">{{ $general->subtitle ?? '' }}</td></tr>
         <tr><td colspan="2"><small>{{ $general->address ?? '' }}</small></td></tr>
-        <tr><td colspan="2"><small>Mob: {{ $general->contact ?? '' }}</small></td></tr>
+        <tr><td colspan="2"><small> {{ $general->contact ?? '' }}</small></td></tr>
 
         <tr class="green-row">
     <td colspan="3" class="centre-align" style="font-size: 10px;">
-        <strong>Ramadan Collection</strong> | <strong>Receipt No:</strong> 2025/{{ $collection->id }} 
+        <strong>Ramadan Collection</strong> | <strong>Receipt No:</strong> 2026/{{ $collection->id }}
         @if($collection->receipt_book)
             ({{ $collection->receipt_book }})
         @endif
@@ -157,7 +171,7 @@
     @if($collection->payment_mode == 'Online')
         <td class="left-align"><strong>Transaction ID:</strong> {{ $collection->transaction_id }}</td>
     @else
-        <td></td> 
+        <td></td>
     @endif
 </tr>
         <tr class="green-row">
@@ -199,7 +213,7 @@
    @if($general->note)
         <tr class="green-row">
             <td colspan="2">
-                <strong>Note:</strong> {{ $general->note }}
+                 {{ $general->note }}
             </td>
         </tr>
         @endif
@@ -211,6 +225,8 @@
         @endif
 
     </table>
+    <a href="{{ $pdfUrl }}" class="btn-download" target="_blank">
+    Download Remzan Receipt
 
 </body>
 </html>
