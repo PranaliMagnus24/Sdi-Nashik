@@ -1,8 +1,9 @@
 <?php
-    
+
 namespace App\Http\Controllers;
-    
+
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Spatie\Permission\Models\Role;
@@ -11,7 +12,11 @@ use Hash;
 use Illuminate\Support\Arr;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
-    
+use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View as ViewReturn;
+
 class UserController extends Controller
 {
 
@@ -28,14 +33,46 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request): View
-    {
-        $data = User::latest()->paginate(50);
-  
-        return view('users.index',compact('data'))
-            ->with('i', ($request->input('page', 1) - 1) * 50);
+    public function index(Request $request):JsonResponse|Response|ViewReturn
+{
+    if ($request->ajax()) {
+        $users = User::with('roles')->orderBy('created_at', 'desc');
+
+        return DataTables::eloquent($users)
+            ->addIndexColumn()
+            ->addColumn('roles', function ($user) {
+                return $user->getRoleNames()
+                    ->map(function ($role) {
+                        return '<span class="badge bg-primary mx-1 text-white">' . $role . '</span>';
+                    })->implode(' ');
+            })
+            ->addColumn('action', function ($user) {
+                $editUrl = route('users.edit', $user->id);
+                $deleteUrl = route('users.destroy', $user->id);
+                $csrf = csrf_field();
+                $method = method_field('DELETE');
+                $buttons = '';
+                $buttons .= '<a href="' . $editUrl . '" class="btn btn-success btn-sm me-1">
+                    <i class="bi bi-pencil-square"></i>
+                 </a>';
+                 $buttons .= '<form method="POST" action="' . $deleteUrl . '" style="display:inline" class="delete-form">
+                    ' . $csrf . '
+                    ' . $method . '
+                    <button type="submit" class="btn btn-danger btn-sm delete-btn">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>';
+                return $buttons;
+            })
+            ->rawColumns(['roles', 'action'])
+            ->make(true);
     }
-    
+
+    return view('users.index');
+}
+
+
+
     /**
      * Show the form for creating a new resource.
      *
@@ -46,7 +83,7 @@ class UserController extends Controller
         $roles = Role::pluck('name','name')->all();
         return view('users.create',compact('roles'));
     }
-    
+
     /**
      * Store a newly created resource in storage.
      *
@@ -72,7 +109,7 @@ class UserController extends Controller
     return redirect()->route('users.index')
                     ->with('success', 'User created successfully');
 }
-    
+
 public function login(Request $request)
 {
     $request->validate([
@@ -115,7 +152,7 @@ public function login(Request $request)
         $user = User::find($id);
         return view('users.show',compact('user'));
     }
-    
+
     /**
      * Show the form for editing the specified resource.
      *
@@ -127,10 +164,10 @@ public function login(Request $request)
         $user = User::find($id);
         $roles = Role::pluck('name','name')->all();
         $userRole = $user->roles->pluck('name','name')->all();
-    
+
         return view('users.edit',compact('user','roles','userRole'));
     }
-    
+
     /**
      * Update the specified resource in storage.
      *
@@ -146,20 +183,20 @@ public function login(Request $request)
             'password' => 'same:confirm-password',
             'roles' => 'required'
         ]);
-    
+
         $input = $request->all();
-        if(!empty($input['password'])){ 
+        if(!empty($input['password'])){
             $input['password'] = Hash::make($input['password']);
         }else{
-            $input = Arr::except($input,array('password'));    
+            $input = Arr::except($input,array('password'));
         }
-    
+
         $user = User::find($id);
         $user->update($input);
         DB::table('model_has_roles')->where('model_id',$id)->delete();
-    
+
         $user->assignRole($request->input('roles'));
-    
+
         return redirect()->route('users.index')
                         ->with('success','User updated successfully');
     }

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Auth;
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RoleController;
@@ -22,6 +23,8 @@ use Illuminate\Support\Facades\Artisan;
 use App\Mail\QurbaniFinalListMail;
 use Illuminate\Support\Facades\Mail;
 use App\Jobs\SendQurbaniFinalListEmail;
+use App\Http\Controllers\PermissionManagementController;
+use App\Http\Controllers\NavigationMenuController;
 Auth::routes();
 
 
@@ -165,6 +168,35 @@ Route::get('/faq/edit/{id}', [FaqController::class, 'edit'])->name('faq.edit');
 Route::put('/faq/update/{id}', [FaqController::class, 'update'])->name('faq.update');
 Route::delete('/faq/delete/{id}', [FaqController::class, 'destroy'])->name('faq.delete');
 Route::get('/faq/show/{id}', [FaqController::class, 'show'])->name('faq.show');
+
+ Route::get('navigations', [NavigationMenuController::class, 'index'])->name('navigation.index');
+    Route::get('navigation/create', [NavigationMenuController::class, 'create'])->name('navigation.create');
+    Route::post('navigation/store', [NavigationMenuController::class, 'store'])->name('navigation.store');
+    Route::get('navigation/{id}/edit', [NavigationMenuController::class, 'edit'])->name('navigation.edit');
+    Route::put('navigation/{id}/update', [NavigationMenuController::class, 'update'])->name('navigation.update');
+    Route::get('navigation/{id}/delete', [NavigationMenuController::class, 'destroy'])->name('navigation.delete');
+
+ /////Permission Controller
+    Route::get('/permissions', [PermissionManagementController::class, 'permissionList'])->name('permissions.list');
+    Route::get('permissions/create', [PermissionManagementController::class, 'permissionCreate'])->name('permissions.create');
+    Route::post('permissions/store', [PermissionManagementController::class, 'permissionStore'])->name('permissions.store');
+    Route::get('permissions/{id}/edit', [PermissionManagementController::class, 'permissionEdit'])->name('permissions.edit');
+    Route::patch('permissions/{id}/update', [PermissionManagementController::class, 'permissionUpdate'])->name('permissions.update');
+    Route::get('permissions/{id}/delete', [PermissionManagementController::class, 'permissionDelete'])->name('permissions.delete');
+
+
+    Route::get('campaign/list', [CampaignController::class, 'campaignList'])->name('campaign.list');
+    Route::get('campaign/create', [CampaignController::class, 'campaignCreate'])->name('campaign.create');
+    Route::post('campaign/store', [CampaignController::class, 'campaignStore'])->name('campaign.store');
+    Route::get('campaign/{id}/edit', [CampaignController::class, 'campaignEdit'])->name('campaign.edit');
+    Route::post('campaign/{id}/update', [CampaignController::class, 'campaignUpdate'])->name('campaign.update');
+    Route::get('campaign/{id}/delete', [CampaignController::class, 'campaignDelete'])->name('campaign.delete');
+    ////Send Campaign
+    Route::get('send/campaign', [CampaignController::class, 'sendCampaign'])->name('send.campaign');
+    Route::get('/campaign/message/{id}', [CampaignController::class, 'getCampaignMessage'])->name('campaign.message');
+
+    Route::post('send/campaign/store', [CampaignController::class, 'sendCampaignStore'])->name('send.campaign.store');
+    Route::get('/get-phone-numbers/{groupId}', [CampaignController::class, 'getPhoneNumbers']);
 
 
 

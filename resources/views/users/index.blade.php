@@ -6,21 +6,17 @@
         <div class="pull-left">
             <h2>Users Management</h2>
         </div>
-        <div class="col-md-12 text-md-end">
+        <div class="col-md-12 text-md-end mb-3">
         <a class="btn btn-success btn-sm" href="{{ route('users.create') }}">
-            <i class="fa fa-plus"></i> 
+            <i class="fa fa-plus"></i>
         </a>
     </div>
     </div>
 </div>
 
-@session('success')
-    <div class="alert alert-success" role="alert"> 
-        {{ $value }}
-    </div>
-@endsession
 
-<table class="table table-bordered">
+
+{{-- <table class="table table-bordered userList">
    <tr>
        <th>No</th>
        <th>Name</th>
@@ -52,8 +48,25 @@
         </td>
     </tr>
  @endforeach
-</table>
+</table> --}}
 
-{!! $data->links('pagination::bootstrap-5') !!}
+ <table class="table table-bordered table-striped userList nowrap">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Mobile</th>
+                            <th>Roles</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+
+                  </table>
 
 @endsection
+<script>
+    const userUrl = "{{ route('users.index') }}";
+</script>

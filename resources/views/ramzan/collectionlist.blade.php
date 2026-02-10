@@ -66,6 +66,8 @@
                                 <option value="Cash" {{ request('payment_mode') == 'Cash' ? 'selected' : '' }}>Cash</option>
                                 <option value="Online" {{ request('payment_mode') == 'Online' ? 'selected' : '' }}>Online
                                 </option>
+                                <option value="Unpaid" {{ request('payment_mode') == 'Unpaid' ? 'selected' : '' }}>Unpaid
+                                </option>
                             </select>
                         </td>
                         <td>

@@ -8,22 +8,18 @@
         </div>
         <div class="pull-right">
         @can('role-create')
-        <div class="col-md-12 text-md-end">
-        <a class="btn btn-success btn-sm" href="{{ route('users.create') }}">
-            <i class="fa fa-plus"></i> 
+        <div class="col-md-12 text-md-end mb-3">
+        <a class="btn btn-success btn-sm" href="{{ route('roles.create') }}">
+            <i class="fa fa-plus"></i>
         </a>
     </div>@endcan
         </div>
     </div>
 </div>
 
-@session('success')
-    <div class="alert alert-success" role="alert"> 
-        {{ $value }}
-    </div>
-@endsession
 
-<table class="table table-bordered">
+
+{{-- <table class="table table-bordered">
   <tr>
      <th width="100px">No</th>
      <th>Name</th>
@@ -50,8 +46,23 @@
         </td>
     </tr>
     @endforeach
-</table>
+</table> --}}
 
-{!! $roles->links('pagination::bootstrap-5') !!}
+<table class="table table-bordered table-striped rolesList nowrap">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+
+                  </table>
+
 
 @endsection
+<script>
+    const rolesUrl = "{{ route('roles.index') }}";
+</script>

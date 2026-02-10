@@ -1,16 +1,22 @@
 <?php
-    
+
 namespace App\Http\Controllers;
 
 
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 use DB;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
-    
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View as ViewReturn;
+use Yajra\DataTables\Facades\DataTables;
+use App\Models\Module;
+
 class RoleController extends Controller
 {
     /**
@@ -25,19 +31,45 @@ class RoleController extends Controller
          $this->middleware('permission:role-edit', ['only' => ['edit','update']]);
          $this->middleware('permission:role-delete', ['only' => ['destroy']]);
     }
-    
+
     /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request): View
-    {
-        $roles = Role::orderBy('id','DESC')->paginate(5);
-        return view('roles.index',compact('roles'))
-            ->with('i', ($request->input('page', 1) - 1) * 5);
-    }
-    
+   public function index(Request $request):JsonResponse|Response|ViewReturn
+     {
+         if ($request->ajax()) {
+             $roles = Role::query()->orderBy('created_at', 'desc');
+
+             return DataTables::eloquent($roles)
+                 ->addIndexColumn()
+                 ->addColumn('action', function ($role) {
+                    $permUrl = route('roles.show', $role->id);
+                     $editUrl = route('roles.edit', $role->id);
+                     $deleteUrl = route('roles.destroy', $role->id);
+                                     $csrf = csrf_field();
+                $method = method_field('DELETE');
+                $buttons = '';
+                $buttons = '<a href="' . $permUrl . '" class="btn btn-primary btn-sm"><i class="fa-solid fa-list"></i></a> ';
+                $buttons .= '<a href="' . $editUrl . '" class="btn btn-success btn-sm me-1">
+                    <i class="bi bi-pencil-square"></i>
+                 </a>';
+                 $buttons .= '<form method="POST" action="' . $deleteUrl . '" style="display:inline" class="delete-form">
+                    ' . $csrf . '
+                    ' . $method . '
+                    <button type="submit" class="btn btn-danger btn-sm delete-btn">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>';
+                return $buttons;
+                 })
+                 ->rawColumns(['action'])
+                 ->make(true);
+         }
+         return view('roles.index');
+     }
+
     /**
      * Show the form for creating a new resource.
      *
@@ -46,9 +78,10 @@ class RoleController extends Controller
     public function create(): View
     {
         $permission = Permission::get();
-        return view('roles.create',compact('permission'));
+        $modules = Module::all();
+        return view('roles.create',compact('permission', 'modules'));
     }
-    
+
     /**
      * Store a newly created resource in storage.
      *
@@ -66,13 +99,36 @@ class RoleController extends Controller
             function($value) { return (int)$value; },
             $request->input('permission')
         );
-    
+
         $role = Role::create(['name' => $request->input('name')]);
         $role->syncPermissions($permissionsID);
-    
+
         return redirect()->route('roles.index')
                         ->with('success','Role created successfully');
     }
+
+//     public function store(Request $request): RedirectResponse
+// {
+//     $this->validate($request, [
+//         'name' => 'required|unique:roles,name',
+//         'permissions' => 'required|array',
+//     ]);
+
+//     $role = Role::create(['name' => $request->input('name')]);
+
+//     foreach ($request->input('permissions') as $moduleId => $actions) {
+//         foreach ($actions as $action => $value) {
+//             Permission::create([
+//                 'role_id' => $role->id,
+//                 'module_id' => $moduleId,
+//                 'action' => $action,
+//             ]);
+//         }
+//     }
+
+//     return redirect()->route('roles.index')->with('success', 'Role created successfully');
+// }
+
     /**
      * Display the specified resource.
      *
@@ -85,10 +141,10 @@ class RoleController extends Controller
         $rolePermissions = Permission::join("role_has_permissions","role_has_permissions.permission_id","=","permissions.id")
             ->where("role_has_permissions.role_id",$id)
             ->get();
-    
+
         return view('roles.show',compact('role','rolePermissions'));
     }
-    
+
     /**
      * Show the form for editing the specified resource.
      *
@@ -102,10 +158,10 @@ class RoleController extends Controller
         $rolePermissions = DB::table("role_has_permissions")->where("role_has_permissions.role_id",$id)
             ->pluck('role_has_permissions.permission_id','role_has_permissions.permission_id')
             ->all();
-    
+
         return view('roles.edit',compact('role','permission','rolePermissions'));
     }
-    
+
     /**
      * Update the specified resource in storage.
      *
@@ -119,7 +175,7 @@ class RoleController extends Controller
             'name' => 'required',
             'permission' => 'required',
         ]);
-    
+
         $role = Role::find($id);
         $role->name = $request->input('name');
         $role->save();
@@ -128,9 +184,9 @@ class RoleController extends Controller
             function($value) { return (int)$value; },
             $request->input('permission')
         );
-    
+
         $role->syncPermissions($permissionsID);
-    
+
         return redirect()->route('roles.index')
                         ->with('success','Role updated successfully');
     }

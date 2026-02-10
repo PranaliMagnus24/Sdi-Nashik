@@ -1,167 +1,218 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mt-4">
-    <h2 class="mb-4">Update General Settings</h2>
+    <div class="container mt-4">
+        <h2 class="mb-4">Update General Settings</h2>
 
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
 
-    @php
-        $general = DB::table('general')->where('ID', 1)->first();
-    @endphp
-
-    <form action="{{ route('update.general.settings') }}" method="POST" enctype="multipart/form-data">
-        @csrf
-
-        <!-- Row 1: Logo & Favicon -->
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label">Logo</label>
-                <input type="file" class="form-control" name="logo">
-                @if($general->logo)
-                    <img src="{{ asset('general/' . $general->logo) }}" alt="Current Logo" width="100" class="mt-2">
-                @endif
-            </div>
-            <div class="col-md-6">
-                <label class="form-label">Favicon</label>
-                <input type="file" class="form-control" name="favicon">
-                @if($general->favicon)
-                    <img src="{{ asset('general/' . $general->favicon) }}" alt="Current Favicon" width="50" class="mt-2">
-                @endif
-            </div>
-        </div>
-
-        <!-- Row 2: Email & Address -->
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label">Email</label>
-                <input type="email" class="form-control" name="email" value="{{ $general->email }}">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label">Address</label>
-                <textarea class="form-control" name="address">{{ $general->address }}</textarea>
-            </div>
-        </div>
-
-        <!-- Row 3: State & City -->
         @php
-            use App\Models\State;
-            $maharashtra = State::where('name', 'Maharashtra')->first();
-            $cities = $maharashtra ? $maharashtra->cities : collect();
+            $general = DB::table('general')->where('ID', 1)->first();
         @endphp
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label">State</label>
-                <input type="text" class="form-control" name="state" value="Maharashtra" readonly>
-                <input type="hidden" name="state_id" value="{{ $maharashtra->id }}">
+
+        <form action="{{ route('update.general.settings') }}" method="POST" enctype="multipart/form-data">
+            @csrf
+
+            <!-- Row 1: Logo & Favicon -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Logo</label>
+                    <input type="file" class="form-control" name="logo">
+                    @if($general->logo)
+                        <div class="mt-2 position-relative" style="display: inline-block;">
+                            <img src="{{ asset('general/' . $general->logo) }}" alt="Current Logo" width="100" class="mt-2">
+                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 delete-image"
+                                data-image-type="logo" title="Delete Logo">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" name="delete_logo" id="delete_logo" value="0">
+                    @endif
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Favicon</label>
+                    <input type="file" class="form-control" name="favicon">
+                    @if($general->favicon)
+                        <div class="mt-2 position-relative" style="display: inline-block;">
+                            <img src="{{ asset('general/' . $general->favicon) }}" alt="Current Favicon" width="50"
+                                class="mt-2">
+                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 delete-image"
+                                data-image-type="favicon" title="Delete Favicon">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" name="delete_favicon" id="delete_favicon" value="0">
+                    @endif
+                </div>
+            </div>
+
+            <!-- Row 2: Email & Address -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" value="{{ $general->email }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Address</label>
+                    <textarea class="form-control" name="address">{{ $general->address }}</textarea>
+                </div>
+            </div>
+
+            <!-- Row 3: State & City -->
+            @php
+                use App\Models\State;
+                $maharashtra = State::where('name', 'Maharashtra')->first();
+                $cities = $maharashtra ? $maharashtra->cities : collect();
+            @endphp
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">State</label>
+                    <input type="text" class="form-control" name="state" value="Maharashtra" readonly>
+                    <input type="hidden" name="state_id" value="{{ $maharashtra->id }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">City</label>
+                    <select name="city" class="form-control" id="city">
+                        @foreach($cities as $city)
+                            <option value="{{ $city->name }}" {{ $general->city == $city->name ? 'selected' : '' }}>
+                                {{ $city->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
             <div class="col-md-6">
-                <label class="form-label">City</label>
-                <select name="city" class="form-control" id="city">
-                    @foreach($cities as $city)
-                        <option value="{{ $city->name }}" {{ $general->city == $city->name ? 'selected' : '' }}>
-                            {{ $city->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
-        <div class="col-md-6">
                 <label class="form-label">Heading</label>
                 <input type="text" class="form-control" name="heading" value="{{ $general->heading }}">
             </div>
-        <!-- Row 4: Title & Subtitle -->
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label">Title</label>
-                <input type="text" class="form-control" name="title" value="{{ $general->title }}">
+            <!-- Row 4: Title & Subtitle -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Title</label>
+                    <input type="text" class="form-control" name="title" value="{{ $general->title }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Subtitle</label>
+                    <input type="text" class="form-control" name="subtitle" value="{{ $general->subtitle }}">
+                </div>
             </div>
-            <div class="col-md-6">
-                <label class="form-label">Subtitle</label>
-                <input type="text" class="form-control" name="subtitle" value="{{ $general->subtitle }}">
+
+            <!-- Row 5: Contact & Bank Detail -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Contact</label>
+                    <input type="text" class="form-control" name="contact" value="{{ $general->contact }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Bank Detail</label>
+                    <textarea class="form-control" name="bankdetail">{{ $general->bankdetail }}</textarea>
+                </div>
+
             </div>
-        </div>
 
-        <!-- Row 5: Contact & Bank Detail -->
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label">Contact</label>
-                <input type="text" class="form-control" name="contact" value="{{ $general->contact }}">
+            <!-- Row 6: Upload QR Code & Footer Logo -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Upload QR Code</label>
+                    <input type="file" class="form-control" name="uploadqrcode">
+                    @if($general->uploadqrcode)
+                        <div class="mt-2 position-relative" style="display: inline-block;">
+                            <img src="{{ asset('general/' . $general->uploadqrcode) }}" alt="QR Code" width="100" class="mt-2">
+                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 delete-image"
+                                data-image-type="uploadqrcode" title="Delete QR Code">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" name="delete_uploadqrcode" id="delete_uploadqrcode" value="0">
+                    @endif
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Footer Logo</label>
+                    <input type="file" class="form-control" name="footerlogo">
+                    @if($general->footerlogo)
+                        <div class="mt-2 position-relative" style="display: inline-block;">
+                            <img src="{{ asset('general/' . $general->footerlogo) }}" alt="Footer Logo" width="100"
+                                class="mt-2">
+                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 delete-image"
+                                data-image-type="footerlogo" title="Delete Footer Logo">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" name="delete_footerlogo" id="delete_footerlogo" value="0">
+                    @endif
+                </div>
             </div>
-            <div class="col-md-6">
-    <label class="form-label">Bank Detail</label>
-    <textarea class="form-control" name="bankdetail">{{ $general->bankdetail }}</textarea>
-</div>
 
-        </div>
-
-        <!-- Row 6: Upload QR Code & Footer Logo -->
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label">Upload QR Code</label>
-                <input type="file" class="form-control" name="uploadqrcode">
-                @if($general->uploadqrcode)
-                    <img src="{{ asset('general/' . $general->uploadqrcode) }}" alt="QR Code" width="100" class="mt-2">
-                @endif
+            <!-- Row 7: Link & Note -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Link</label>
+                    <input type="text" class="form-control" name="link" value="{{ $general->link }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Note</label>
+                    <input type="text" class="form-control" name="note" value="{{ $general->note }}">
+                </div>
             </div>
-            <div class="col-md-6">
-                <label class="form-label">Footer Logo</label>
-                <input type="file" class="form-control" name="footerlogo">
-                @if($general->footerlogo)
-                    <img src="{{ asset('general/' . $general->footerlogo) }}" alt="Footer Logo" width="100" class="mt-2">
-                @endif
+
+            <!-- Row 8: Footer & Trust Register Number -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Footer</label>
+                    <input type="text" class="form-control" name="footer" value="{{ $general->footer }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Trust Register Number</label>
+                    <input type="text" class="form-control" name="trust_register_number"
+                        value="{{ $general->trust_register_number }}">
+                </div>
             </div>
-        </div>
 
-        <!-- Row 7: Link & Note -->
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label">Link</label>
-                <input type="text" class="form-control" name="link" value="{{ $general->link }}">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label">Note</label>
-                <input type="text" class="form-control" name="note" value="{{ $general->note }}">
-            </div>
-        </div>
+            <button type="submit" class="btn btn-success mt-3">Save</button>
+        </form>
+    </div>
 
-        <!-- Row 8: Footer & Trust Register Number -->
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label class="form-label">Footer</label>
-                <input type="text" class="form-control" name="footer" value="{{ $general->footer }}">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label">Trust Register Number</label>
-                <input type="text" class="form-control" name="trust_register_number" value="{{ $general->trust_register_number }}">
-            </div>
-        </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const stateId = document.querySelector('input[name="state_id"]').value;
+            const savedCity = "{{ $general->city }}"; // Get the saved city from backend
 
-        <button type="submit" class="btn btn-success mt-3">Save</button>
-    </form>
-</div>
+            fetch(`/get-cities/${stateId}`)
+                .then(res => res.json())
+                .then(data => {
+                    const citySelect = document.getElementById('city');
+                    citySelect.innerHTML = '';
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const stateId = document.querySelector('input[name="state_id"]').value;
-        const savedCity = "{{ $general->city }}"; // Get the saved city from backend
+                    Object.entries(data).forEach(([id, name]) => {
+                        const option = new Option(name, name);
+                        if (name === savedCity) {
+                            option.selected = true;
+                        }
+                        citySelect.appendChild(option);
+                    });
+                });
 
-        fetch(`/get-cities/${stateId}`)
-            .then(res => res.json())
-            .then(data => {
-                const citySelect = document.getElementById('city');
-                citySelect.innerHTML = '';
+            // Delete image functionality
+            document.querySelectorAll('.delete-image').forEach(button => {
+                button.addEventListener('click', function () {
+                    const imageType = this.getAttribute('data-image-type');
+                    const imageTypes = {
+                        'logo': 'Logo',
+                        'favicon': 'Favicon',
+                        'uploadqrcode': 'QR Code',
+                        'footerlogo': 'Footer Logo'
+                    };
 
-                Object.entries(data).forEach(([id, name]) => {
-                    const option = new Option(name, name);
-                    if (name === savedCity) {
-                        option.selected = true;
+                    if (confirm(`Are you sure you want to delete the current ${imageTypes[imageType]}?`)) {
+                        // Set delete flag
+                        document.getElementById(`delete_${imageType}`).value = '1';
+                        // Hide the image and delete button
+                        this.closest('.position-relative').style.display = 'none';
                     }
-                    citySelect.appendChild(option);
                 });
             });
-    });
-</script>
+        });
+    </script>
 @endsection

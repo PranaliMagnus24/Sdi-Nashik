@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('qurbani_days', function (Blueprint $table) {
+        Schema::create('phonebooks', function (Blueprint $table) {
             $table->id();
-            $table->date('day_one')->nullable();
-            $table->date('day_two')->nullable();
+            $table->string('name')->nullable();
+            $table->string('phone')->nullable();
             $table->timestamps();
         });
     }
@@ -24,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('qurbani_days');
+        Schema::dropIfExists('phonebooks');
     }
 };
